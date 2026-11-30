@@ -379,3 +379,35 @@ por volta da meia-noite de 23→24/11, se a máquina continuar ligada.
   a legenda da figura dos módulos, o parágrafo do bloco C sobre o desvio de quantidade
   (agora remete ao D), OE4/OE6, `tab:status` e os próximos passos (o teste de H1 saiu da
   lista). Compila com 29 páginas, sem *overfull*.
+
+## 30/11 — micro-experimento de custo (H4) no i5-1235U (`melchior`)
+
+- Novo `experimentos/microbench.py`. Reaproveita o `client.train` das simulações (termo proximal
+  como soma por tensor, algoritmos determinísticos), com `torch.set_num_threads(1)` e afinidade fixa
+  na CPU 0, que é um núcleo P (o i5-1235U é híbrido: CPUs 0–3 P, 4–11 E). Cada repetição é um
+  processo novo: 1 época de aquecimento e t_e = mediana de 5 épocas. O cliente tem o tamanho
+  médio do treino local (480 amostras no F-MNIST, 400 no CIFAR-10), lote 32 e lr 0,01. São
+  30 repetições × μ ∈ {0; 0,01; 0,1; 1} × 2 datasets = 240, em ordem embaralhada (semente 0).
+  A frequência mediana ficou entre 4,31 e 4,37 GHz em todas as configurações, e o coeficiente de
+  variação de t_e, entre 2 % e 8 %. Duração: cerca de 6 min por dataset.
+- O CIFAR-10 foi baixado pela primeira vez nesta máquina (download lento, ~50 KB/s). As
+  repetições de teste antes da coleta, feitas na CPU 2, não entram nos resultados.
+- **Tempo por época** (mediana, ms; razão FedProx/FedAvg com IC 95 % por *bootstrap*):
+
+  | dataset | FedAvg | μ = 0,01 | μ = 0,1 | μ = 1 |
+  |---|---:|---|---|---|
+  | F-MNIST | 206,2 | 220,1 (1,067 [1,057; 1,078]) | 219,7 (1,066) | 218,4 (1,060) |
+  | CIFAR-10 | 39,7 | 44,2 (1,113 [1,107; 1,119]) | 44,2 (1,114) | 44,2 (1,113) |
+
+  Mann-Whitney com p < 10⁻⁶ em todos. A razão < 1,10 de H4 se confirma no F-MNIST e falha no
+  CIFAR-10. A LeNet-5 tem retropropagação muito barata, e o termo proximal pesa mais em proporção,
+  embora o acréscimo absoluto por lote seja menor (~0,35 ms contra ~0,93 ms). A memória de pico é
+  igual (385 × 387 MB e 382 × 383 MB).
+- **C_τ no F-MNIST** (R_τ do bloco D, μ* = 0,01, pares não censurados): o FedProx foi de 6,7 % a
+  9,6 % mais caro em todos os α, e não foi mais barato em nenhum dos 46 pares, porque R_τ não
+  mudou (α = 0,1: 64,1 × 64,1). A parte de C_τ de H4 é rejeitada no F-MNIST. O C_τ do CIFAR-10 fica
+  para o bloco D desse dataset.
+- Artigo: nova subseção "Micro-experimento de custo (H4)" (`sec:custo`, `tab:custo`).
+  Atualizados a abertura da seção, a figura dos módulos (o `microbench.py` deixa de ser
+  tracejado), C4, as métricas secundárias do bloco D, OE5/OE6, `tab:status` (30/11) e os
+  próximos passos. Compila com 30 páginas, sem *overfull*.
