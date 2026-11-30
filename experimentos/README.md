@@ -16,7 +16,7 @@ o andamento, no de Desenvolvimento (`elemtextuais/5-Desenvolvimento.tex`).
 | C (F-MNIST) | (FedAvg, FedProx μ*) × patológica/quantidade × sementes 5–14 | 40 | concluído e analisado (`analysis_bc.py`): equivalência nos dois tipos | `vostro-15-3515` |
 | D (F-MNIST) | (FedAvg, FedProx μ*) × 5 α × sementes 5–14 | 100 | concluído e analisado (26/11) | `vostro-15-3515` |
 | A–D (CIFAR-10) | os mesmos blocos com `--dataset cifar10` | 270 | a executar | Kaggle (T4) |
-| microbench | custo do termo proximal, CPU de 1 *thread*, 30 repetições (H4) | — | `microbench.py` ainda não existe | i5-1235U |
+| microbench | custo do termo proximal, CPU de 1 *thread*, 30 repetições × 4 μ × 2 datasets (H4) | 240 | concluído e analisado (30/11): razão 1,07 no F-MNIST e 1,11 no CIFAR-10 | i5-1235U (`melchior`), CPU 0 |
 
 **μ\* do F-MNIST = 0.01** (regra da Metodologia: o μ com maior acurácia média do FedProx
 no bloco A). Foi 78,99 %, contra 78,96 % com μ = 0,1 e 78,35 % com μ = 1: empate prático com 0,1,
@@ -110,6 +110,8 @@ por cliente, ambiente). A chave tem a forma
 ../.venv/bin/python analysis.py --dataset cifar10 --name blocoA_cifar10
 ../.venv/bin/python analysis_bc.py                   # blocos B e C → results/blocoB_resumo.json, blocoC_resumo.json
 ../.venv/bin/python analysis_d.py                    # bloco D (H1) → results/blocoD_resumo.json
+../.venv/bin/python microbench.py                    # custo (H4): coleta retomável + análise → results/microbench.csv, microbench_resumo.json
+../.venv/bin/python microbench.py --analyze          # só a análise (recalcula o C_tau quando houver bloco D do CIFAR-10)
 ```
 
 O `analysis.py` calcula as métricas da Metodologia (acurácia das últimas 5 rodadas,
@@ -119,7 +121,11 @@ o μ*, a avaliação descritiva de H2 e a regra de ampliar T. A opção `--resul
 (descritivo, contra o FedAvg da mesma máquina em `results/blocoB`) e C (Wilcoxon pareado e TOST com
 δ = 1 p.p.) e grava `results/blocoB_resumo.json` e `results/blocoC_resumo.json`. O `analysis_d.py`
 analisa o bloco D (H1: Wilcoxon com Holm sobre os 5 α, TOST com δ = 1 p.p. e classificação de cada α
-pela regra `eq:mapa` da Proposta) e grava `results/blocoD_resumo.json`. **Falta implementar:** as figuras.
+pela regra `eq:mapa` da Proposta) e grava `results/blocoD_resumo.json`. O `microbench.py` mede o tempo por época e a memória de pico com o `client.train` das simulações, em
+1 *thread* e afinidade fixa em um núcleo P (`--cpu`, padrão 0; no i5-1235U, as CPUs 0–3 são núcleos P e
+as 4–11, E), um processo por repetição e ordem embaralhada; compara com Mann-Whitney e razão das medianas
+e calcula o C_τ com os R_τ do bloco D (o do CIFAR-10 espera `results/blocoD_cifar10_resumo.json`).
+Rode com a máquina ociosa. **Falta implementar:** as figuras.
 
 Os demais scripts: `gate.py` (avaliação do bloco G), `analysis_piloto.py` e `fill_tables.py`
 (piloto), `partition_stats.py` e `min_size_check.py` (verificação das partições).
