@@ -1,4 +1,4 @@
-# GPU (Kaggle/Colab, CUDA): pip install -r requirements-gpu.txt
+# GPU fora do Kaggle (CUDA): pip install -r requirements-gpu.txt. No Kaggle, o notebook usa o torch da imagem e instala só flwr e ray.
 flwr==1.44.0
 flwr-datasets==0.6.1
 matplotlib==3.11.2

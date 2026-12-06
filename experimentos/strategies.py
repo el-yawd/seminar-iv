@@ -34,7 +34,9 @@ def paired(base):
 
         def aggregate_fit(self, server_round, results, failures):
             if failures:
-                raise RuntimeError(f"rodada {server_round}: {len(failures)} falhas")
+                f = failures[0]
+                why = repr(f) if isinstance(f, BaseException) else repr(getattr(f[1], "status", f))
+                raise RuntimeError(f"rodada {server_round}: {len(failures)} falhas; a primeira: {why}")
             if self.sort_results:   # soma em ponto flutuante depende da ordem
                 results = sorted(results, key=lambda r: r[1].metrics["pid"])
             m = [r[1].metrics for r in results]

@@ -65,7 +65,7 @@ Python 3.12 ou 3.13.
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r experimentos/requirements-cpu.txt --extra-index-url https://download.pytorch.org/whl/cpu
-# GPU (Kaggle/Colab): pip install -r experimentos/requirements-gpu.txt
+# GPU fora do Kaggle: pip install -r experimentos/requirements-gpu.txt (no Kaggle, o notebook usa o torch da imagem)
 ```
 
 O dataset é baixado na primeira execução para `experimentos/data/` (fora do Git). Antes de
