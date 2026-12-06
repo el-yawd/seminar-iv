@@ -1,0 +1,18 @@
+% gerado por experimentos/latex_tables.py a partir de results/blocoC*_resumo.json; não editar à mão
+\begin{table*}[t]
+    \centering\scriptsize
+    \caption{FedAvg $\times$ FedProx ($\mu^* = 0{,}01$) no Fashion-MNIST, bloco C (tipo de heterogeneidade), sementes 5 a 14. Acurácia global (\%) nas
+    últimas 5 rodadas, média $\pm$ desvio padrão; $\bar\Delta$: FedProx $-$ FedAvg na mesma semente (p.p.); $p_{\text{Holm}}$:
+    Wilcoxon bilateral com correção de Holm; $p_{\text{TOST}}$: equivalência com $\delta = 1$~p.p.; $R_\tau$: rodadas até
+    $\tau$, média nos pares em que os dois algoritmos atingem o alvo (entre parênteses, quantos, se não forem todos).}
+    \label{tab:resC_fmnist}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lccccccl@{}}
+        \toprule
+        Célula & FedAvg & FedProx & $\bar\Delta$ [IC 95\%] & $p_{\text{Holm}}$ & $p_{\text{TOST}}$ & $R_\tau$ (Avg/Prox) & Classe \\
+        \midrule
+        Patológica ($k = 2$) & $72{,}34 \pm 1{,}16$ & $72{,}34 \pm 1{,}15$ & $+0{,}000$ $[-0{,}013; 0{,}015]$ & $0{,}896$ & $<0{,}001$ & 93,2/93,2 (5) & equiv. \\
+        Quantidade & $86{,}62 \pm 0{,}31$ & $86{,}59 \pm 0{,}31$ & $-0{,}027$ $[-0{,}038; -0{,}017]$ & $0{,}004$ & $<0{,}001$ & 15,6/15,6 & equiv. \\
+        \bottomrule
+    \end{tabular}
+\end{table*}

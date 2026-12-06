@@ -130,10 +130,6 @@ def fig_curvas(dataset, d):
     ax[1, 0].set_ylabel("Δ (p.p.)")
     h, l = ax[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.02))
-    n = min(cur[a][0].shape[0] for a in alphas)
-    fig.text(0.5, -0.06, f"Média de {n} sementes pareadas (5 a 14); faixa cinza: mínimo–máximo do FedAvg; "
-             "faixa azul: mínimo–máximo de Δ = FedProx − FedAvg na mesma semente.",
-             ha="center", color=MUTED, fontsize=6.5)
     out = FIGS / f"curvas_alpha_{dataset}.pdf"
     fig.savefig(out, bbox_inches="tight")
     plt.close(fig)
