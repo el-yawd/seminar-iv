@@ -1,0 +1,21 @@
+% gerado por experimentos/latex_tables.py a partir de results/blocoD*_resumo.json; não editar à mão
+\begin{table*}[t]
+    \centering\scriptsize
+    \caption{FedAvg $\times$ FedProx ($\mu^* = 0{,}01$) no Fashion-MNIST, bloco D (partição de Dirichlet), sementes 5 a 14. Acurácia global (\%) nas
+    últimas 5 rodadas, média $\pm$ desvio padrão; $\bar\Delta$: FedProx $-$ FedAvg na mesma semente (p.p.); $p_{\text{Holm}}$:
+    Wilcoxon bilateral com correção de Holm; $p_{\text{TOST}}$: equivalência com $\delta = 1$~p.p.; $R_\tau$: rodadas até
+    $\tau$, média nos pares em que os dois algoritmos atingem o alvo (entre parênteses, quantos, se não forem todos).}
+    \label{tab:resD_fmnist}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lccccccl@{}}
+        \toprule
+        Célula & FedAvg & FedProx & $\bar\Delta$ [IC 95\%] & $p_{\text{Holm}}$ & $p_{\text{TOST}}$ & $R_\tau$ (Avg/Prox) & Classe \\
+        \midrule
+        $\alpha = 0{,}05$ & $70{,}07 \pm 2{,}98$ & $70{,}09 \pm 2{,}96$ & $+0{,}025$ $[-0{,}015; 0{,}057]$ & $0{,}930$ & $<0{,}001$ & 80,7/80,7 (6) & equiv. \\
+        $\alpha = 0{,}1$ & $73{,}00 \pm 2{,}36$ & $72{,}99 \pm 2{,}36$ & $-0{,}005$ $[-0{,}032; 0{,}018]$ & $1{,}000$ & $<0{,}001$ & 64,1/64,1 & equiv. \\
+        $\alpha = 0{,}5$ & $81{,}31 \pm 0{,}94$ & $81{,}31 \pm 0{,}94$ & $+0{,}000$ $[-0{,}014; 0{,}016]$ & $1{,}000$ & $<0{,}001$ & 34,6/34,7 & equiv. \\
+        $\alpha = 1$ & $83{,}15 \pm 0{,}53$ & $83{,}14 \pm 0{,}53$ & $-0{,}008$ $[-0{,}023; 0{,}007]$ & $0{,}930$ & $<0{,}001$ & 29,6/30,4 & equiv. \\
+        $\alpha = 100$ & $84{,}34 \pm 0{,}34$ & $84{,}33 \pm 0{,}34$ & $-0{,}014$ $[-0{,}026; -0{,}003]$ & $0{,}400$ & $<0{,}001$ & 27,1/27,1 & equiv. \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
