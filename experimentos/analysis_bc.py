@@ -17,7 +17,7 @@ patológica (k = 2) e de quantidade. Para cada partição:
 As métricas por execução são as de analysis.py (acc = média das 5 últimas rodadas etc.).
 R_tau usa o tau do bloco A do mesmo dataset (results/<nome A>_resumo.json).
 
-Grava results/blocoB_resumo.json e results/blocoC_resumo.json.
+Grava results/blocoB_resumo.json e results/blocoC_resumo.json (outro dataset: blocoB_<dataset>_resumo.json etc.).
 """
 import argparse
 import json
@@ -156,14 +156,16 @@ def main():
     ra = json.loads((HERE / a.resumo_a).read_text())
     tau, mu_star = ra["tau"], ra["mu_star"]
 
+    # F-MNIST: blocoB_resumo.json; outro dataset: blocoB_<dataset>_resumo.json (não sobrescreve o F-MNIST)
+    sfx = "" if a.dataset == "fmnist" else f"_{a.dataset}"
     b = block_b(HERE / a.b, a.dataset, tau, a.b_host_missing)
-    (HERE / "results" / "blocoB_resumo.json").write_text(json.dumps(b, indent=1))
+    (HERE / "results" / f"blocoB{sfx}_resumo.json").write_text(json.dumps(b, indent=1))
     print(f"Bloco B ({b['n_runs']} execuções, máquinas {b['hosts']}), tau = {tau:.2f}")
     print(pd.DataFrame(b["summary"]).round(2).to_string(index=False))
     print(pd.DataFrame(b["deltas"]).round(2).to_string(index=False))
 
     c = block_c(HERE / a.c, a.dataset, mu_star, tau, a.delta)
-    (HERE / "results" / "blocoC_resumo.json").write_text(json.dumps(c, indent=1))
+    (HERE / "results" / f"blocoC{sfx}_resumo.json").write_text(json.dumps(c, indent=1))
     print(f"\nBloco C ({c['n_runs']} execuções), mu* = {mu_star}, delta = {a.delta} p.p.")
     for r in c["results"]:
         print(json.dumps(r, indent=1))

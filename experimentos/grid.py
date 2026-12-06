@@ -78,6 +78,8 @@ def main():
     p.add_argument("--shard", default="0/1",
                    help="i/n: executa só a i-ésima de n fatias de sementes (dividir entre máquinas). "
                         "A divisão é por semente, para que FedAvg e FedProx da mesma semente rodem na mesma máquina.")
+    p.add_argument("--seeds", default=None,
+                   help="lista de sementes (ex.: 5,6); restringe o bloco a elas, depois do --shard")
     p.add_argument("--out", default="results",
                    help="pasta dos resultados (relativa a experimentos/). Ex.: bloco B em outra máquina, que "
                         "precisa refazer o FedAvg das sementes 0-2 sem sobrescrever o do bloco A")
@@ -87,6 +89,8 @@ def main():
     cfgs = block(a.block, a.dataset, a.mu_star)
     i, n = map(int, a.shard.split("/"))
     seeds = sorted({c["seed"] for c in cfgs})[i::n]
+    if a.seeds:
+        seeds = [s for s in seeds if s in {int(x) for x in a.seeds.split(",")}]
     cfgs = [c for c in cfgs if c["seed"] in seeds]
     print(f"shard {i}/{n}: sementes {seeds}, {len(cfgs)} configurações", flush=True)
     for i, c in enumerate(cfgs, 1):

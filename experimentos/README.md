@@ -15,7 +15,7 @@ o andamento, no de Desenvolvimento (`elemtextuais/5-Desenvolvimento.tex`).
 | B (F-MNIST) | FedAvgM, FedAdam × 5 α × sementes 0–2 (SCAFFOLD não integrado) | 30 + 15 FedAvg | concluído e analisado (`analysis_bc.py`) | i5-1235U (`melchior`), em `results/blocoB/` |
 | C (F-MNIST) | (FedAvg, FedProx μ*) × patológica/quantidade × sementes 5–14 | 40 | concluído e analisado (`analysis_bc.py`): equivalência nos dois tipos | `vostro-15-3515` |
 | D (F-MNIST) | (FedAvg, FedProx μ*) × 5 α × sementes 5–14 | 100 | concluído e analisado (26/11) | `vostro-15-3515` |
-| A–D (CIFAR-10) | os mesmos blocos com `--dataset cifar10` | 270 | a executar | Kaggle (T4) |
+| A–D (CIFAR-10) | os mesmos blocos com `--dataset cifar10` | 285 (B com FedAvg refeito) | a executar: `kaggle.ipynb` | Kaggle (T4) |
 | microbench | custo do termo proximal, CPU de 1 *thread*, 30 repetições × 4 μ × 2 datasets (H4) | 240 | concluído e analisado (30/11): razão 1,07 no F-MNIST e 1,11 no CIFAR-10 | i5-1235U (`melchior`), CPU 0 |
 
 **μ\* do F-MNIST = 0.01** (regra da Metodologia: o μ com maior acurácia média do FedProx
@@ -125,7 +125,30 @@ pela regra `eq:mapa` da Proposta) e grava `results/blocoD_resumo.json`. O `micro
 1 *thread* e afinidade fixa em um núcleo P (`--cpu`, padrão 0; no i5-1235U, as CPUs 0–3 são núcleos P e
 as 4–11, E), um processo por repetição e ordem embaralhada; compara com Mann-Whitney e razão das medianas
 e calcula o C_τ com os R_τ do bloco D (o do CIFAR-10 espera `results/blocoD_cifar10_resumo.json`).
-Rode com a máquina ociosa. **Falta implementar:** as figuras.
+Rode com a máquina ociosa.
+
+O `figures.py` gera, em `../figs/`, as figuras de um dataset a partir dos resumos e dos CSV:
+`curvas_alpha_<ds>.pdf` (bloco D: curvas de FedAvg e FedProx μ* e Δ pareado por rodada, um painel por α),
+`mapa_mu_<ds>.pdf` (bloco A: Δ médio α × μ, com o μ* marcado) e `deltas_<ds>.pdf` (Δ por α do FedProx μ*,
+bloco D, contra FedAvgM e FedAdam, bloco B, com a margem ±δ do TOST).
+
+```bash
+../.venv/bin/python figures.py                    # F-MNIST
+../.venv/bin/python figures.py --dataset cifar10  # depois das análises do CIFAR-10
+```
+
+No CIFAR-10, os resumos levam o dataset no nome (`blocoA_cifar10_resumo.json` etc.); o `analysis_bc.py`
+faz isso sozinho quando `--dataset` não é `fmnist`, para não sobrescrever os resumos do F-MNIST.
+
+## CIFAR-10 no Kaggle
+
+`kaggle.ipynb` roda tudo do CIFAR-10 na T4 em sessões de até 12 h: validação μ = 0 ≡ FedAvg na GPU,
+estimativa de tempo, bloco A (μ* e regra de T), D, C e B, análises e figuras. Cada sessão restaura o
+`resultados_kaggle.zip` da sessão anterior (adicionada como entrada do notebook) e continua de onde parou.
+Como cada sessão é uma máquina diferente, o notebook só inicia uma semente se ela couber no tempo que resta,
+e o `kaggle_tools.py prune` apaga, no início da sessão, as sementes que ficaram pela metade ou com mais de uma
+máquina (nunca roda no F-MNIST). `kaggle_tools.py status` mostra a situação por semente, e `budget --minutes X`
+estima o tempo dos blocos. Para trazer os resultados: `unzip -n resultados_kaggle.zip -d experimentos/`.
 
 Os demais scripts: `gate.py` (avaliação do bloco G), `analysis_piloto.py` e `fill_tables.py`
 (piloto), `partition_stats.py` e `min_size_check.py` (verificação das partições).
