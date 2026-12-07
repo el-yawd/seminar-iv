@@ -56,7 +56,7 @@ def row(label, r):
             f"{p(r['p_tost'])} & {rtau(r)}" + (f" & {CELL.get(cell, cell)}" if cell else "") + r" \\")
 
 
-def table(ds, block, rows, mu_star, label, what):
+def table(ds, block, rows, mu_star, label, what, note=""):
     has_cell = any(r.get("cell") for _, r in rows)
     cols = "@{}lcccccc" + ("l" if has_cell else "") + "@{}"
     head = (r"        Célula & FedAvg & FedProx & $\bar\Delta$ [IC 95\%] & $p_{\text{Holm}}$ & $p_{\text{TOST}}$ & "
@@ -69,7 +69,7 @@ def table(ds, block, rows, mu_star, label, what):
     \caption{{FedAvg $\times$ FedProx ($\mu^* = {mu}$) no {NAMES[ds]}, {what}, sementes 5 a 14. Acurácia global (\%) nas
     últimas 5 rodadas, média $\pm$ desvio padrão; $\bar\Delta$: FedProx $-$ FedAvg na mesma semente (p.p.); $p_{{\text{{Holm}}}}$:
     Wilcoxon bilateral com correção de Holm; $p_{{\text{{TOST}}}}$: equivalência com $\delta = 1$~p.p.; $R_\tau$: rodadas até
-    $\tau$, média nos pares em que os dois algoritmos atingem o alvo (entre parênteses, quantos, se não forem todos).}}
+    $\tau$, média nos pares em que os dois algoritmos atingem o alvo (entre parênteses, quantos, se não forem todos).{note}}}
     \label{{{label}}}
     \setlength{{\tabcolsep}}{{4pt}}
     \begin{{tabular}}{{{cols}}}
@@ -93,7 +93,9 @@ def main():
         rows = [(f"$\\alpha = {r['alpha']:g}$".replace(".", "{,}"), r) for r in d["results"]]
         f = OUT / f"resultados_D_{a.dataset}.tex"
         f.write_text(table(a.dataset, "blocoD", rows, d["mu_star"], f"tab:resD_{a.dataset}",
-                           "bloco D (partição de Dirichlet)"))
+                           "bloco D (partição de Dirichlet)",
+                           " Com $\\alpha \\leq 0{,}1$, $T = 200$ rodadas (regra de $T$); nos demais, $T = 100$."
+                           if a.dataset == "cifar10" else ""))
         print(f"[ok] {f.relative_to(HERE.parent)}")
     else:
         print(f"[pula] bloco D do {a.dataset} sem resumo")

@@ -1,0 +1,37 @@
+{
+  "key": "cifar10_quantity_fedprox_mu0.01_E2_s5_T100",
+  "args": {
+    "dataset": "cifar10",
+    "partition": "quantity",
+    "alpha": 0.1,
+    "strategy": "fedprox",
+    "mu": 0.01,
+    "seed": 5,
+    "rounds": 100,
+    "epochs": 2,
+    "lr": 0.01,
+    "batch": 32,
+    "clients": 100,
+    "per_round": 10,
+    "unsorted": false,
+    "force": false,
+    "out": "results"
+  },
+  "n_params": 62006,
+  "partition_tries": 1,
+  "client_size_min": 14,
+  "client_size_max": 2929,
+  "local_acc_std": 0.07611230551802686,
+  "local_acc_p10": 0.4048648648648649,
+  "wall_time_s": 191.95524565699452,
+  "env": {
+    "python": "3.12.16",
+    "torch": "2.15.0+cpu",
+    "cpu": "x86_64",
+    "cuda": false,
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "n_cpus": 12,
+    "host": "melchior",
+    "gpu": null
+  }
+}

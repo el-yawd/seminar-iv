@@ -1,0 +1,21 @@
+% gerado por experimentos/latex_tables.py a partir de results/blocoD*_resumo.json; não editar à mão
+\begin{table*}[t]
+    \centering\scriptsize
+    \caption{FedAvg $\times$ FedProx ($\mu^* = 0{,}01$) no CIFAR-10, bloco D (partição de Dirichlet), sementes 5 a 14. Acurácia global (\%) nas
+    últimas 5 rodadas, média $\pm$ desvio padrão; $\bar\Delta$: FedProx $-$ FedAvg na mesma semente (p.p.); $p_{\text{Holm}}$:
+    Wilcoxon bilateral com correção de Holm; $p_{\text{TOST}}$: equivalência com $\delta = 1$~p.p.; $R_\tau$: rodadas até
+    $\tau$, média nos pares em que os dois algoritmos atingem o alvo (entre parênteses, quantos, se não forem todos). Com $\alpha \leq 0{,}1$, $T = 200$ rodadas (regra de $T$); nos demais, $T = 100$.}
+    \label{tab:resD_cifar10}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lccccccl@{}}
+        \toprule
+        Célula & FedAvg & FedProx & $\bar\Delta$ [IC 95\%] & $p_{\text{Holm}}$ & $p_{\text{TOST}}$ & $R_\tau$ (Avg/Prox) & Classe \\
+        \midrule
+        $\alpha = 0{,}05$ & $33{,}21 \pm 2{,}90$ & $33{,}21 \pm 2{,}85$ & $+0{,}002$ $[-0{,}069; 0{,}075]$ & $1{,}000$ & $<0{,}001$ & 146,9/146,9 & equiv. \\
+        $\alpha = 0{,}1$ & $40{,}21 \pm 1{,}53$ & $40{,}19 \pm 1{,}53$ & $-0{,}022$ $[-0{,}057; 0{,}014]$ & $0{,}805$ & $<0{,}001$ & 96,5/96,5 & equiv. \\
+        $\alpha = 0{,}5$ & $41{,}45 \pm 0{,}80$ & $41{,}42 \pm 0{,}79$ & $-0{,}035$ $[-0{,}062; -0{,}012]$ & $0{,}117$ & $<0{,}001$ & 64,2/64,3 & equiv. \\
+        $\alpha = 1$ & $43{,}16 \pm 1{,}22$ & $43{,}17 \pm 1{,}25$ & $+0{,}015$ $[-0{,}015; 0{,}042]$ & $1{,}000$ & $<0{,}001$ & 62,7/63,3 & equiv. \\
+        $\alpha = 100$ & $43{,}43 \pm 0{,}78$ & $43{,}41 \pm 0{,}78$ & $-0{,}016$ $[-0{,}041; 0{,}007]$ & $1{,}000$ & $<0{,}001$ & 69,7/69,7 & equiv. \\
+        \bottomrule
+    \end{tabular}
+\end{table*}

@@ -1,0 +1,37 @@
+{
+  "key": "cifar10_dirichlet_a100_fedavg_E2_s4_T100",
+  "args": {
+    "dataset": "cifar10",
+    "partition": "dirichlet",
+    "alpha": 100.0,
+    "strategy": "fedavg",
+    "mu": 0.0,
+    "seed": 4,
+    "rounds": 100,
+    "epochs": 2,
+    "lr": 0.01,
+    "batch": 32,
+    "clients": 100,
+    "per_round": 10,
+    "unsorted": false,
+    "force": false,
+    "out": "results"
+  },
+  "n_params": 62006,
+  "partition_tries": 1,
+  "client_size_min": 446,
+  "client_size_max": 557,
+  "local_acc_std": 0.05419750945436753,
+  "local_acc_p10": 0.3633838383838384,
+  "wall_time_s": 98.97080148798705,
+  "env": {
+    "python": "3.12.16",
+    "torch": "2.15.0+cpu",
+    "cpu": "x86_64",
+    "cuda": false,
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "n_cpus": 12,
+    "host": "melchior",
+    "gpu": null
+  }
+}

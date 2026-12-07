@@ -1,0 +1,37 @@
+{
+  "key": "cifar10_dirichlet_a0.1_fedprox_mu0.1_E2_s4_T100",
+  "args": {
+    "dataset": "cifar10",
+    "partition": "dirichlet",
+    "alpha": 0.1,
+    "strategy": "fedprox",
+    "mu": 0.1,
+    "seed": 4,
+    "rounds": 100,
+    "epochs": 2,
+    "lr": 0.01,
+    "batch": 32,
+    "clients": 100,
+    "per_round": 10,
+    "unsorted": false,
+    "force": false,
+    "out": "results"
+  },
+  "n_params": 62006,
+  "partition_tries": 3,
+  "client_size_min": 15,
+  "client_size_max": 2649,
+  "local_acc_std": 0.22245287344372858,
+  "local_acc_p10": 0.0475483870967742,
+  "wall_time_s": 111.26423661199806,
+  "env": {
+    "python": "3.12.16",
+    "torch": "2.15.0+cpu",
+    "cpu": "x86_64",
+    "cuda": false,
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "n_cpus": 12,
+    "host": "melchior",
+    "gpu": null
+  }
+}

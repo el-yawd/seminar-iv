@@ -78,7 +78,74 @@
         "ratio_below_1_10_all_mu": false,
         "epoch_part_holds": false
       },
-      "c_tau": null
+      "c_tau": {
+        "tau": 38.51351999999999,
+        "mu_star": 0.01,
+        "t_avg_s": 0.03970285150012387,
+        "t_prox_s": 0.0442059550000522,
+        "by_alpha": [
+          {
+            "alpha": 0.05,
+            "n_pairs": 10,
+            "n_uncensored": 10,
+            "R_tau_avg": 146.9,
+            "R_tau_prox": 146.9,
+            "C_tau_avg_s": 1.1664697770736394,
+            "C_tau_prox_s": 1.2987709579015336,
+            "ratio": 1.1134201532077432,
+            "prox_cheaper_pairs": 0,
+            "ties": 0
+          },
+          {
+            "alpha": 0.1,
+            "n_pairs": 10,
+            "n_uncensored": 10,
+            "R_tau_avg": 96.5,
+            "R_tau_prox": 96.5,
+            "C_tau_avg_s": 0.7662650339523908,
+            "C_tau_prox_s": 0.8531749315010074,
+            "ratio": 1.1134201532077432,
+            "prox_cheaper_pairs": 0,
+            "ties": 0
+          },
+          {
+            "alpha": 0.5,
+            "n_pairs": 10,
+            "n_uncensored": 10,
+            "R_tau_avg": 64.2,
+            "R_tau_prox": 64.3,
+            "C_tau_avg_s": 0.5097846132615906,
+            "C_tau_prox_s": 0.5684885813006714,
+            "ratio": 1.1151544525118051,
+            "prox_cheaper_pairs": 0,
+            "ties": 0
+          },
+          {
+            "alpha": 1.0,
+            "n_pairs": 10,
+            "n_uncensored": 10,
+            "R_tau_avg": 62.7,
+            "R_tau_prox": 63.3,
+            "C_tau_avg_s": 0.4978737578115534,
+            "C_tau_prox_s": 0.5596473903006609,
+            "ratio": 1.1240748915159513,
+            "prox_cheaper_pairs": 0,
+            "ties": 0
+          },
+          {
+            "alpha": 100.0,
+            "n_pairs": 10,
+            "n_uncensored": 10,
+            "R_tau_avg": 69.7,
+            "R_tau_prox": 69.7,
+            "C_tau_avg_s": 0.5534577499117268,
+            "C_tau_prox_s": 0.6162310127007277,
+            "ratio": 1.1134201532077432,
+            "prox_cheaper_pairs": 0,
+            "ties": 0
+          }
+        ]
+      }
     },
     "fmnist": {
       "samples": 480,

@@ -29,7 +29,7 @@ As hipóteses derivam das lacunas e das contradições identificadas na Seção~
 
 \subsection{Ambiente experimental}
 
-Os experimentos rodam em dois ambientes, cada um com uma finalidade (Tabela~\ref{tab:ambiente}). As simulações federadas, que demandam muitas execuções, rodam em notebooks gratuitos com GPU. A medição de custo computacional (H4) roda separadamente em CPU limitada a um único núcleo. Isso tem dois motivos: na GPU, vários clientes virtuais competem pelo mesmo dispositivo e o tempo medido fica ruidoso; além disso, um núcleo de CPU representa melhor um dispositivo de borda do que uma GPU de datacenter.
+Os experimentos rodam em dois ambientes, cada um com uma finalidade (Tabela~\ref{tab:ambiente}). As simulações federadas, que demandam muitas execuções, rodam em CPU, em dois notebooks pessoais, sem GPU. A medição de custo computacional (H4) roda separadamente, em CPU limitada a um único núcleo. Isso tem dois motivos: nas simulações, vários clientes virtuais competem pelos mesmos núcleos e o tempo medido fica ruidoso; além disso, um núcleo isolado representa melhor um dispositivo de borda.
 
 \begin{table}[ht]
     \centering\small
@@ -40,8 +40,8 @@ Os experimentos rodam em dois ambientes, cada um com uma finalidade (Tabela~\ref
         Item & Especificação \\
         \midrule
         \multicolumn{2}{@{}l}{\textit{Simulação federada (QP1, H1--H3)}} \\
-        Plataforma & Kaggle Notebooks (Google Colab como alternativa) \\
-        GPU & NVIDIA Tesla T4 (16 GB) ou P100, conforme disponibilidade; cota de cerca de 30 h/semana \\
+        Máquinas & Intel Core i5-1235U (12 \textit{threads}, 12 GB) e AMD Ryzen 7 3700U (8 \textit{threads}, 13 GiB), sem GPU \\
+        Execução & 1 núcleo de CPU por cliente virtual; cada semente roda inteira em uma só máquina \\
         \midrule
         \multicolumn{2}{@{}l}{\textit{Micro-experimento de custo (QP2, H4)}} \\
         CPU & Intel Core i5-1235U, limitada a 1 thread (\texttt{torch.set\_num\_threads(1)}) \\
@@ -58,7 +58,7 @@ Os experimentos rodam em dois ambientes, cada um com uma finalidade (Tabela~\ref
 
 \subsection{Simuladores, frameworks ou plataformas}
 
-O \textbf{Flower} \citep{beutel2020flower} foi escolhido por três motivos. Primeiro, implementa nativamente FedAvg, FedProx, FedAvgM e FedAdam, o que reduz o risco de erro de implementação e facilita a comparação com outros trabalhos que usam o mesmo framework. Segundo, seu motor de simulação, apoiado no Ray \citep{moritz2018ray}, executa 100 clientes virtuais em uma única GPU, alocando uma fração do dispositivo a cada cliente ativo. Terceiro, o mesmo código de cliente pode ser implantado em dispositivos reais, o que abre caminho para validar os resultados fora da simulação \citep{valli2026beyond}. O SCAFFOLD não faz parte das estratégias nativas; a previsão era trazê-lo da coleção de \textit{baselines} do Flower, o que ainda não foi feito (Seção~\ref{sec:ajustes}). As partições foram previstas com o \textbf{Flower Datasets}, mas, pelo motivo explicado na Seção~\ref{sec:cenarios}, são geradas por implementação própria; o \textbf{PyTorch} \citep{paszke2019pytorch} implementa modelos e treinamento local.
+O \textbf{Flower} \citep{beutel2020flower} foi escolhido por três motivos. Primeiro, implementa nativamente FedAvg, FedProx, FedAvgM e FedAdam, o que reduz o risco de erro de implementação e facilita a comparação com outros trabalhos que usam o mesmo framework. Segundo, seu motor de simulação, apoiado no Ray \citep{moritz2018ray}, executa 100 clientes virtuais em uma única máquina, alocando um núcleo de CPU a cada cliente ativo. Terceiro, o mesmo código de cliente pode ser implantado em dispositivos reais, o que abre caminho para validar os resultados fora da simulação \citep{valli2026beyond}. O SCAFFOLD não faz parte das estratégias nativas; a previsão era trazê-lo da coleção de \textit{baselines} do Flower, o que ainda não foi feito (Seção~\ref{sec:ajustes}). As partições foram previstas com o \textbf{Flower Datasets}, mas, pelo motivo explicado na Seção~\ref{sec:cenarios}, são geradas por implementação própria; o \textbf{PyTorch} \citep{paszke2019pytorch} implementa modelos e treinamento local.
 
 Simuladores de rede como iFogSim e EdgeCloudSim não foram usados. Eles modelam latência e alocação de tarefas, mas não executam o treinamento dos modelos, e a variável de interesse aqui é a dinâmica de otimização.
 
@@ -104,7 +104,7 @@ A Tabela~\ref{tab:metricas} define as métricas e indica a hipótese que cada um
         Instabilidade & Desvio padrão da acurácia global nas últimas 20 rodadas. Mede a oscilação causada pelo \textit{client drift}. & H1, H2 \\
         Rodadas até a acurácia-alvo ($R_\tau$) & Primeira rodada em que a acurácia global atinge $\tau$, definido como 90\% da acurácia final do FedAvg com $\alpha = 100$ (quase IID) no mesmo dataset. Execuções que não atingem $\tau$ são tratadas como censuradas (ver Configuração dos experimentos). & H1, H4 \\
         Dispersão entre clientes & Desvio padrão e percentil 10 da acurácia do modelo global final nos testes locais dos 100 clientes. Indica se o ganho médio esconde clientes mal atendidos. & H1, H3 \\
-        Tempo local por época ($t_e$) & Tempo de parede de uma época de treinamento local, medido com \texttt{time.perf\_counter()} (com \texttt{torch.cuda.synchronize()} na GPU). & H4 \\
+        Tempo local por época ($t_e$) & Tempo de parede de uma época de treinamento local, medido com \texttt{time.perf\_counter()}. & H4 \\
         Custo total até o alvo & $C_\tau = C \cdot R_\tau \cdot E \cdot \bar{t}_e$: tempo esperado de computação local acumulado por um cliente até o modelo atingir $\tau$, já que cada cliente participa, em média, de uma fração $C$ das rodadas. & H4 \\
         Memória de pico & Uso máximo de memória residente do processo cliente (\texttt{ru\_maxrss}). & H4 \\
         Bytes por rodada & Tamanho dos parâmetros enviados e recebidos. É uma variável de controle: deve ser igual entre FedAvg e FedProx e o dobro no SCAFFOLD. & controle \\
@@ -116,7 +116,7 @@ A Tabela~\ref{tab:metricas} define as métricas e indica a hipótese que cada um
 
 \paragraph{Variáveis.} As variáveis independentes são o algoritmo (com $\mu$ no caso do FedProx), o tipo de partição e o nível de heterogeneidade $\alpha$. As variáveis dependentes são as métricas da Tabela~\ref{tab:metricas}. Os demais fatores são mantidos fixos (Tabela~\ref{tab:fixos}, na Seção~\ref{desenvolvimento}): número de clientes, fração por rodada, rodadas, épocas locais, otimizador e modelo.
 
-\paragraph{Projeto fatorial.} A Tabela~\ref{tab:fatores} mostra os níveis de cada fator. Para caber no orçamento de GPU gratuita, o projeto é dividido em blocos. A grade principal (bloco A) cruza todos os níveis do FedProx com todos os valores de $\alpha$. Os algoritmos de referência (bloco B) usam menos sementes. Os outros tipos de heterogeneidade (bloco C) usam apenas o melhor $\mu$, com as mesmas dez sementes novas do bloco D, que confirma o resultado principal.
+\paragraph{Projeto fatorial.} A Tabela~\ref{tab:fatores} mostra os níveis de cada fator. Para caber no orçamento de tempo de CPU, o projeto é dividido em blocos. A grade principal (bloco A) cruza todos os níveis do FedProx com todos os valores de $\alpha$. Os algoritmos de referência (bloco B) usam menos sementes. Os outros tipos de heterogeneidade (bloco C) usam apenas o melhor $\mu$, com as mesmas dez sementes novas do bloco D, que confirma o resultado principal.
 
 \begin{table}[ht]
     \centering\small
@@ -154,9 +154,9 @@ A Tabela~\ref{tab:metricas} define as métricas e indica a hipótese que cada um
     \end{tabular}
 \end{table}
 
-Somando os dois datasets, são 570 execuções. O custo de cada uma depende do dataset: estima-se cerca de 1 minuto para Fashion-MNIST e 3 minutos para CIFAR-10 em uma T4, o que dá aproximadamente 19 horas de GPU. Isso cabe em uma semana de cota gratuita (cerca de 30 horas), e a folga cobre o piloto, reexecuções e uma eventual ampliação de $T$. Uma execução-piloto confirma essa estimativa antes da grade completa (Seção~\ref{sec:fluxo}).
+Somando os dois datasets, são 570 execuções. O custo de cada uma depende do dataset e é estimado por uma execução-piloto antes da grade completa (Seção~\ref{sec:fluxo}). Se o tempo total não couber no cronograma em uma máquina, os blocos são divididos entre as duas, com cada semente inteira em uma delas, e o bloco B pode ser reduzido a duas sementes.
 
-\paragraph{Pareamento.} Em cada semente $s$, todos os algoritmos compartilham a mesma partição dos dados, a mesma inicialização do modelo global e a mesma sequência de clientes sorteados em cada rodada. Assim, a diferença entre duas execuções com a mesma semente se deve apenas ao algoritmo, e a variância da comparação cai bastante. Para que o pareamento seja exato também na GPU, as execuções usam algoritmos determinísticos (\texttt{torch.use\_deterministic\_algorithms(True)}, \texttt{cudnn.benchmark = False} e \texttt{CUBLAS\_WORKSPACE\_CONFIG} definido). Com isso, o FedProx com $\mu = 0$ deve reproduzir o FedAvg exatamente, e esse teste valida a implementação.
+\paragraph{Pareamento.} Em cada semente $s$, todos os algoritmos compartilham a mesma partição dos dados, a mesma inicialização do modelo global e a mesma sequência de clientes sorteados em cada rodada. Assim, a diferença entre duas execuções com a mesma semente se deve apenas ao algoritmo, e a variância da comparação cai bastante. Para que o pareamento seja exato, as execuções usam algoritmos determinísticos (\texttt{torch.use\_deterministic\_algorithms(True)}). Com isso, o FedProx com $\mu = 0$ deve reproduzir o FedAvg exatamente, e esse teste valida a implementação.
 
 \paragraph{Escolha de $\mu^*$ e análise confirmatória.} O valor $\mu^*$ usado nos blocos C e D é o que maximiza a acurácia média no bloco A, para cada dataset. Como $\mu^*$ é escolhido com as sementes 0 a 4, testá-lo nessas mesmas sementes superestimaria o ganho. Por isso, os blocos C e D usam dez sementes novas (5 a 14). Há ainda um motivo estatístico: com apenas cinco pares, o menor p-valor bilateral possível no teste de Wilcoxon exato é 0,0625, e o teste nunca rejeitaria $H_0$ a 5\%. Pelo mesmo motivo, o bloco A (cinco sementes) é tratado como exploratório, e H2 é avaliada de forma descritiva.
 
