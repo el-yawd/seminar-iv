@@ -54,7 +54,7 @@ def classify(r, level=0.05):
 
 
 def block_d(folder, dataset, mu_star, tau, delta):
-    df = load_runs(folder, f"{dataset}_dirichlet_*_E2_s*_T100.json", set(range(5, 15)),
+    df = load_runs(folder, f"{dataset}_dirichlet_*_E2_s*_T*.json", set(range(5, 15)),
                    ("fedavg", "fedprox"))
     df = df[(df.strategy == "fedavg") | np.isclose(df.mu.fillna(-1), mu_star)]
     df["label"] = df.strategy

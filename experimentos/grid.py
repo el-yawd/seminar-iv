@@ -10,6 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 ALPHAS = [0.05, 0.1, 0.5, 1, 100]
 MUS = [0.01, 0.1, 1]
+T_LONG = {("cifar10", 0.05): 200, ("cifar10", 0.1): 200}
 ALPHAS2 = [0.1, 1, 100]
 EPOCHS = [2, 5, 10]
 
@@ -51,7 +52,9 @@ def block(name, dataset, mu_star=0.1):
                 for sd in range(5, 15) for part in ("pathological", "quantity")
                 for s, m in (("fedavg", 0.0), ("fedprox", mu_star))]
     if name == "D":  # nível de heterogeneidade: 5 alpha
-        return [dict(base, alpha=a, strategy=s, mu=m, seed=sd, rounds=100)
+        # regra de T (Metodologia): T = 200 com alpha <= 0,1 se, no bloco A, menos da metade dessas
+        # execuções atingiu tau; aconteceu no CIFAR-10 (33 %), não no F-MNIST (80 %)
+        return [dict(base, alpha=a, strategy=s, mu=m, seed=sd, rounds=T_LONG.get((dataset, a), 100))
                 for sd in range(5, 15) for a in ALPHAS
                 for s, m in (("fedavg", 0.0), ("fedprox", mu_star))]
     if name == "B":  # referências; o FedAvg (do bloco A) só roda se faltar na pasta de saída (outra máquina)

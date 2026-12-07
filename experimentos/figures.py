@@ -28,6 +28,8 @@ import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 from matplotlib.ticker import FuncFormatter
 
+from grid import T_LONG
+
 HERE = Path(__file__).parent
 FIGS = HERE.parent / "figs"
 ALPHAS = [0.05, 0.1, 0.5, 1, 100]
@@ -59,7 +61,10 @@ def comma(*axes):
 
 def br(x, nd=2):
     """Número com vírgula decimal."""
-    return f"{x:.{nd}f}".replace(".", ",").replace("-", "−")
+    s = f"{x:.{nd}f}"
+    if float(s) == 0:  # sem "−0,00"
+        s = s.lstrip("-")
+    return s.replace(".", ",").replace("-", "−")
 
 
 def alpha_label(a):
@@ -80,7 +85,8 @@ def load_curves(dataset, mu_star, seeds, folder="results"):
     for alpha in ALPHAS:
         pairs = []
         for s in seeds:
-            stem = f"{dataset}_dirichlet_a{alpha:g}_{{}}_E2_s{s}_T100"
+            T = T_LONG.get((dataset, alpha), 100)  # regra de T: 200 rodadas no CIFAR-10 com alpha <= 0,1
+            stem = f"{dataset}_dirichlet_a{alpha:g}_{{}}_E2_s{s}_T{T}"
             fa, fp = stem.format("fedavg"), stem.format(f"fedprox_mu{mu_star:g}")
             paths = [HERE / folder / f"{k}.{ext}" for k in (fa, fp) for ext in ("csv", "json")]
             if not all(p.exists() for p in paths):
@@ -105,7 +111,7 @@ def fig_curvas(dataset, d):
         print("[pula] curvas: nenhum par do bloco D")
         return
     alphas = [a for a in ALPHAS if a in cur]
-    fig, ax = plt.subplots(2, len(alphas), figsize=(7.0, 3.3), sharex=True, sharey="row",
+    fig, ax = plt.subplots(2, len(alphas), figsize=(7.0, 3.3), sharex="col", sharey="row",
                            gridspec_kw=dict(height_ratios=[2.2, 1], hspace=0.12, wspace=0.32))
     ax = np.atleast_2d(ax)
     for j, alpha in enumerate(alphas):
@@ -122,7 +128,7 @@ def fig_curvas(dataset, d):
         bot.fill_between(r, D.min(0), D.max(0), color=C_PROX, alpha=0.18, lw=0)
         bot.plot(r, D.mean(0), color=C_PROX, lw=0.9)
         bot.set_xlabel("rodada")
-        bot.set_xticks([0, 50, 100])
+        bot.set_xticks([0, 100, 200] if A.shape[1] > 101 else [0, 50, 100])
     lim = max(0.05, max(np.abs(cur[a][1] - cur[a][0])[:, 1:].max() for a in alphas) * 1.1)
     ax[1, 0].set_ylim(-lim, lim)
     comma(*ax.ravel())

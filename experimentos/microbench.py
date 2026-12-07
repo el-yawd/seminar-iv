@@ -115,12 +115,16 @@ def boot_ratio(p, q, n=10000, seed=0):
 def c_tau(t_avg, t_prox, dataset, mu_star, epochs=2, frac=0.1):
     """C_tau = C · R_tau · E · t_e por par de sementes do bloco D (só pares não censurados)."""
     import numpy as np
+    import pandas as pd
     import analysis
     f = HERE / "results" / ("blocoD_resumo.json" if dataset == "fmnist" else f"blocoD_{dataset}_resumo.json")
     if not f.exists():
         return None
     tau = json.loads(f.read_text())["tau"]
-    df = analysis.load(dataset, epochs, 100, range(5, 15))
+    from grid import T_LONG
+    df = pd.concat([analysis.load(dataset, epochs, T, range(5, 15))
+                    for T in sorted({100, *(t for (ds, _), t in T_LONG.items() if ds == dataset)})])
+    df = df[[T_LONG.get((dataset, a), 100) == len(c) - 1 for a, c in zip(df.alpha, df.curve)]]
     df = df[(df.strategy == "fedavg") | np.isclose(df.mu.fillna(-1), mu_star)]
     df["R_tau"] = [analysis.r_tau(c, tau) for c in df.curve]
     out = []
@@ -168,7 +172,7 @@ def analyze(a):
         h4 = dict(prox_slower_all_mu=all(r["p_mw_greater"] < 0.05 for r in prox),
                   ratio_below_1_10_all_mu=all(r["ratio_ci95"][1] < 1.10 for r in prox))
         h4["epoch_part_holds"] = h4["prox_slower_all_mu"] and h4["ratio_below_1_10_all_mu"]
-        star = {"fmnist": 0.01}.get(ds)
+        star = {"fmnist": 0.01, "cifar10": 0.01}.get(ds)
         ct = None
         if star is not None and (g.mu == star).any():
             ct = c_tau(float(np.median(tb)), float(np.median(g[g.mu == star].t_epoch)), ds, star)

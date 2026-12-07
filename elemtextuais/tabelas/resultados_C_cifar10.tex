@@ -1,0 +1,18 @@
+% gerado por experimentos/latex_tables.py a partir de results/blocoC*_resumo.json; não editar à mão
+\begin{table*}[t]
+    \centering\scriptsize
+    \caption{FedAvg $\times$ FedProx ($\mu^* = 0{,}01$) no CIFAR-10, bloco C (tipo de heterogeneidade), sementes 5 a 14. Acurácia global (\%) nas
+    últimas 5 rodadas, média $\pm$ desvio padrão; $\bar\Delta$: FedProx $-$ FedAvg na mesma semente (p.p.); $p_{\text{Holm}}$:
+    Wilcoxon bilateral com correção de Holm; $p_{\text{TOST}}$: equivalência com $\delta = 1$~p.p.; $R_\tau$: rodadas até
+    $\tau$, média nos pares em que os dois algoritmos atingem o alvo (entre parênteses, quantos, se não forem todos).}
+    \label{tab:resC_cifar10}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lccccccl@{}}
+        \toprule
+        Célula & FedAvg & FedProx & $\bar\Delta$ [IC 95\%] & $p_{\text{Holm}}$ & $p_{\text{TOST}}$ & $R_\tau$ (Avg/Prox) & Classe \\
+        \midrule
+        Patológica ($k = 2$) & $31{,}46 \pm 2{,}05$ & $31{,}49 \pm 2{,}05$ & $+0{,}031$ $[0{,}005; 0{,}056]$ & $0{,}094$ & $<0{,}001$ & -- & equiv. \\
+        Quantidade & $49{,}74 \pm 0{,}96$ & $49{,}70 \pm 0{,}93$ & $-0{,}033$ $[-0{,}070; 0{,}001]$ & $0{,}201$ & $<0{,}001$ & 38,9/39,6 & equiv. \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
