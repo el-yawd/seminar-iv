@@ -53,7 +53,7 @@ def block(name, dataset, mu_star=0.1):
                 for s, m in (("fedavg", 0.0), ("fedprox", mu_star))]
     if name == "D":  # nível de heterogeneidade: 5 alpha
         # regra de T (Metodologia): T = 200 com alpha <= 0,1 se, no bloco A, menos da metade dessas
-        # execuções atingiu tau; aconteceu no CIFAR-10 (33 %), não no F-MNIST (80 %)
+        # execuções atingiu tau; aconteceu no CIFAR-10 (35 %), não no F-MNIST (80 %)
         return [dict(base, alpha=a, strategy=s, mu=m, seed=sd, rounds=T_LONG.get((dataset, a), 100))
                 for sd in range(5, 15) for a in ALPHAS
                 for s, m in (("fedavg", 0.0), ("fedprox", mu_star))]

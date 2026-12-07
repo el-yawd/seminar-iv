@@ -15,7 +15,7 @@ o andamento, no de Desenvolvimento (`elemtextuais/5-Desenvolvimento.tex`).
 | B (F-MNIST) | FedAvgM, FedAdam × 5 α × sementes 0–2 (SCAFFOLD não integrado) | 30 + 15 FedAvg | concluído e analisado (`analysis_bc.py`) | i5-1235U (`melchior`), em `results/blocoB/` |
 | C (F-MNIST) | (FedAvg, FedProx μ*) × patológica/quantidade × sementes 5–14 | 40 | concluído e analisado (`analysis_bc.py`): equivalência nos dois tipos | `vostro-15-3515` |
 | D (F-MNIST) | (FedAvg, FedProx μ*) × 5 α × sementes 5–14 | 100 | concluído e analisado (26/11) | `vostro-15-3515` |
-| A–D (CIFAR-10) | os mesmos blocos com `--dataset cifar10` | 285 (B com FedAvg refeito) | a executar: `kaggle.ipynb` | Kaggle (T4) |
+| A–D (CIFAR-10) | os mesmos blocos com `--dataset cifar10`; D com T = 200 para α ≤ 0,1 (regra de T) | 285 | concluído e analisado (7/12): μ* = 0,01, equivalência em todas as células | i5-1235U (`melchior`) |
 | microbench | custo do termo proximal, CPU de 1 *thread*, 30 repetições × 4 μ × 2 datasets (H4) | 240 | concluído e analisado (30/11): razão 1,07 no F-MNIST e 1,11 no CIFAR-10 | i5-1235U (`melchior`), CPU 0 |
 
 **μ\* do F-MNIST = 0.01** (regra da Metodologia: o μ com maior acurácia média do FedProx
@@ -65,7 +65,6 @@ Python 3.12 ou 3.13.
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r experimentos/requirements-cpu.txt --extra-index-url https://download.pytorch.org/whl/cpu
-# GPU fora do Kaggle: pip install -r experimentos/requirements-gpu.txt (no Kaggle, o notebook usa o torch da imagem)
 ```
 
 O dataset é baixado na primeira execução para `experimentos/data/` (fora do Git). Antes de
@@ -95,8 +94,7 @@ Execuções longas: rode desacoplado do terminal e sem suspender a máquina, por
 Uma execução interrompida não grava o JSON e é refeita na próxima chamada.
 
 Tempo por execução (F-MNIST, T = 100, E = 2): ~14 min no Ryzen 7 3700U; o i5-1235U é ~1,45×
-mais rápido. Tempo na T4 ainda não medido: `kaggle.ipynb` faz a sanidade na GPU e mede uma
-execução.
+mais rápido. No CIFAR-10 (LeNet-5), ~2 min por execução no i5-1235U.
 
 ## Resultados e análise
 
@@ -140,15 +138,14 @@ bloco D, contra FedAvgM e FedAdam, bloco B, com a margem ±δ do TOST).
 No CIFAR-10, os resumos levam o dataset no nome (`blocoA_cifar10_resumo.json` etc.); o `analysis_bc.py`
 faz isso sozinho quando `--dataset` não é `fmnist`, para não sobrescrever os resumos do F-MNIST.
 
-## CIFAR-10 no Kaggle
+## CIFAR-10
 
-`kaggle.ipynb` roda tudo do CIFAR-10 na T4 em sessões de até 12 h: validação μ = 0 ≡ FedAvg na GPU,
-estimativa de tempo, bloco A (μ* e regra de T), D, C e B, análises e figuras. Cada sessão restaura o
-`resultados_kaggle.zip` da sessão anterior (adicionada como entrada do notebook) e continua de onde parou.
-Como cada sessão é uma máquina diferente, o notebook só inicia uma semente se ela couber no tempo que resta,
-e o `kaggle_tools.py prune` apaga, no início da sessão, as sementes que ficaram pela metade ou com mais de uma
-máquina (nunca roda no F-MNIST). `kaggle_tools.py status` mostra a situação por semente, e `budget --minutes X`
-estima o tempo dos blocos. Para trazer os resultados: `unzip -n resultados_kaggle.zip -d experimentos/`.
+Roda em CPU, como o F-MNIST, com os mesmos scripts e `--dataset cifar10`; todas as sementes no i5-1235U.
+Ordem: bloco A, `analysis.py --dataset cifar10 --name blocoA_cifar10` (μ* e regra de T), D e C
+(`grid.py --block D --dataset cifar10 --mu-star 0.01`; o T de cada α vem de `grid.T_LONG`), B, e então
+`analysis_bc.py`, `analysis_d.py`, `latex_tables.py` e `figures.py` com `--dataset cifar10`, e `microbench.py --analyze`.
+`kaggle.ipynb`, `kaggle_tools.py`, `gpu_check.py` e `requirements-gpu.txt` são de uma tentativa de rodar o CIFAR-10
+na GPU do Kaggle, abandonada; nenhum resultado deles entrou nas análises.
 
 Os demais scripts: `gate.py` (avaliação do bloco G), `analysis_piloto.py` e `fill_tables.py`
 (piloto), `partition_stats.py` e `min_size_check.py` (verificação das partições).

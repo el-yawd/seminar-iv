@@ -57,6 +57,8 @@ def block_d(folder, dataset, mu_star, tau, delta):
     df = load_runs(folder, f"{dataset}_dirichlet_*_E2_s*_T*.json", set(range(5, 15)),
                    ("fedavg", "fedprox"))
     df = df[(df.strategy == "fedavg") | np.isclose(df.mu.fillna(-1), mu_star)]
+    from grid import T_LONG  # só o T da regra de T em cada alpha, para não parear duas vezes
+    df = df[[T_LONG.get((dataset, a), 100) == len(c) - 1 for a, c in zip(df.alpha, df.curve)]]
     df["label"] = df.strategy
     df["R_tau"] = [r_tau(c, tau) for c in df.curve]
     j = paired(df, ["alpha"], "fedavg", "fedprox")
@@ -97,11 +99,13 @@ def block_d(folder, dataset, mu_star, tau, delta):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--dataset", default="fmnist")
-    p.add_argument("--resumo-a", default="results/blocoA_resumo.json", help="tau e mu* do bloco A")
+    p.add_argument("--resumo-a", default=None, help="tau e mu* do bloco A (padrão: o resumo do dataset)")
     p.add_argument("--d", default="results", help="pasta do bloco D")
     p.add_argument("--delta", type=float, default=1.0, help="margem do TOST (p.p.)")
     p.add_argument("--name", default="blocoD")
     a = p.parse_args()
+    if a.resumo_a is None:
+        a.resumo_a = "results/blocoA_resumo.json" if a.dataset == "fmnist" else f"results/blocoA_{a.dataset}_resumo.json"
     ra = json.loads((HERE / a.resumo_a).read_text())
     res = block_d(HERE / a.d, a.dataset, ra["mu_star"], ra["tau"], a.delta)
     (HERE / "results" / f"{a.name}_resumo.json").write_text(json.dumps(res, indent=1))
